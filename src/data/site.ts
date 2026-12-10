@@ -24,9 +24,9 @@ export const site = {
    * Verified GitHub organization profile. Leave null until the organization exists
    * and is owner-controlled; the footer and Organization schema only show it when set.
    */
-  githubProfile: null as string | null,
+  githubProfile: 'https://github.com/asiavirtualsolutions' as string | null,
   /** Public source repository, shown in the footer and on the Projects page once it exists. */
-  sourceRepo: null as string | null,
+  sourceRepo: 'https://github.com/asiavirtualsolutions/asiavirtualsolutions.github.io' as string | null,
   /** Owner-supplied Search Console verification token. Never invent one. */
   googleSiteVerification: 'JMzfyNYMWih4IQX776ZZIjdr2-XK9PmiDQeIfUVRbz0' as string | null,
   foundingYear: '2012',

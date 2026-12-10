@@ -64,7 +64,7 @@ const crumbs = [
       <li>
         <article class="card">
           <span class="badge badge-live">Released</span>
-          <h3>{site.sourceRepo ? <a href={site.sourceRepo}>This website</a> : <a href={url('tools/')}>This website and its tools</a>}</h3>
+          <h3>{site.sourceRepo ? <a href={site.sourceRepo}>This website (source code on GitHub)</a> : <a href={url('tools/')}>This website and its tools</a>}</h3>
           <p>
             The five free tools on this site. The parsing code is written as small, tested functions.
             {site.sourceRepo ? ' The source code is public.' : ' The source repository will be linked here once it is published.'}
