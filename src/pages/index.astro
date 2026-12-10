@@ -1,0 +1,126 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site, url } from '../data/site';
+import { tools } from '../data/tools';
+import { official } from '../data/official-links';
+import { websiteSchema, organizationSchema } from '../lib/seo';
+
+const guides = (await getCollection('guides', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const schema = [websiteSchema(), organizationSchema()];
+---
+
+<BaseLayout title={null} description={site.description} path="" schema={schema}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container">
+      <span class="eyebrow">Asia Virtual Solutions</span>
+      <h1 id="hero-title">SEO Tools &amp; Developer Resources</h1>
+      <p class="lead">
+        Free browser-based utilities, technical guides and integration docs for link builders, SEO agencies and
+        developers. Made by <a href={official.home}>Asia Virtual Solutions</a>, working with SEO automation software
+        since 2012.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={url('tools/')}>Explore Free Tools</a>
+        <a class="btn" href={url('guides/')}>Read Technical Guides</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tools-title">
+    <div class="container">
+      <h2 id="tools-title" class="section-title">Free SEO tools</h2>
+      <p class="lead">Clean and check lists in your browser. Nothing is uploaded, and no sign-up is needed.</p>
+      <ul class="card-grid">
+        {
+          tools.map((t) => (
+            <li>
+              <article class="card">
+                <span class="card-meta">{t.category}</span>
+                <h3>
+                  <a href={url(`tools/${t.slug}/`)}>{t.name}</a>
+                </h3>
+                <p>{t.summary}</p>
+              </article>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="guides-title">
+    <div class="container">
+      <h2 id="guides-title" class="section-title">Technical guides</h2>
+      <p class="lead">Practical, step-by-step guides with clear limits. No ranking promises.</p>
+      <ul class="card-grid">
+        {
+          guides.map((g) => (
+            <li>
+              <article class="card">
+                <span class="card-meta">Guide</span>
+                <h3>
+                  <a href={url(`guides/${g.id}/`)}>{g.data.shortTitle ?? g.data.title}</a>
+                </h3>
+                <p>{g.data.description}</p>
+              </article>
+            </li>
+          ))
+        }
+      </ul>
+      <p><a href={url('guides/')}>All guides</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="dev-title">
+    <div class="container">
+      <h2 id="dev-title" class="section-title">Developer resources</h2>
+      <p class="lead">Documentation for released products, and what is still in development.</p>
+      <ul class="card-grid">
+        <li>
+          <article class="card">
+            <span class="badge badge-live">Released</span>
+            <h3><a href={url('docs/avs-indexer/')}>AVS Indexer</a></h3>
+            <p>URL indexing service with a REST API, a GSA SER integration, a WordPress plugin and an MCP server for AI assistants.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card">
+            <span class="badge badge-live">Guides</span>
+            <h3><a href={url('guides/gsa-ser-link-list-management/')}>GSA SER workflows</a></h3>
+            <p>Link list deduplication, backups and safe imports for GSA Search Engine Ranker, plus VPS maintenance.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card">
+            <span class="badge badge-live">Reference</span>
+            <h3><a href={url('docs/spintax-syntax/')}>Content and spintax</a></h3>
+            <p>The spintax grammar our tester uses, with errors, escapes and combination counting explained.</p>
+          </article>
+        </li>
+        <li>
+          <article class="card">
+            <span class="badge badge-planned">In development</span>
+            <h3><a href={url('projects/')}>Money Robot content resources</a></h3>
+            <p>Content tools for Money Robot Submitter are planned. Nothing is released yet; see the projects page for status.</p>
+          </article>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="about-title">
+    <div class="container prose">
+      <h2 id="about-title" class="section-title">About Asia Virtual Solutions</h2>
+      <p>
+        Asia Virtual Solutions is an SEO services company based in Thailand, founded in 2012. It offers GSA Search Engine
+        Ranker services, Windows VPS hosting for SEO software, link lists, proxies, captcha solving, AI content and the
+        AVS Indexer URL indexing service.
+      </p>
+      <p>
+        This site is where we publish free tools and technical documentation. Products, orders and support stay on the
+        <a href={official.home}>official Asia Virtual Solutions website</a>. <a href={url('about/')}>More about this site</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../data/site';
+import { tools } from '../data/tools';
+import { official } from '../data/official-links';
+---
+
+<BaseLayout title="Page Not Found" description="The page you were looking for does not exist. Find the free SEO tools, guides and documentation from Asia Virtual Solutions here." path="404.html" noindex>
+  <div class="page-head">
+    <div class="container">
+      <h1>Page not found</h1>
+      <p class="lead">This address does not exist on this site. It may have moved, or the link may have a typing error.</p>
+    </div>
+  </div>
+  <div class="container section prose">
+    <h2>Where to go from here</h2>
+    <ul>
+      <li><a href={url()}>Home page</a></li>
+      <li><a href={url('tools/')}>Free SEO tools</a></li>
+      <li><a href={url('guides/')}>Technical guides</a></li>
+      <li><a href={url('docs/')}>Documentation</a></li>
+      <li><a href={url('projects/')}>Projects</a></li>
+    </ul>
+    <h2>Popular tools</h2>
+    <ul>
+      {tools.map((t) => <li><a href={url(`tools/${t.slug}/`)}>{t.name}</a></li>)}
+    </ul>
+    <p>Looking for products, orders or support? Go to the <a href={official.home}>official Asia Virtual Solutions website</a>.</p>
+  </div>
+</BaseLayout>

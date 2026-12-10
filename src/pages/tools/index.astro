@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { tools } from '../../data/tools';
+import { url, absoluteUrl } from '../../data/site';
+import { breadcrumbSchema } from '../../lib/seo';
+
+const crumbs = [
+  { name: 'Home', path: '' },
+  { name: 'Tools', path: 'tools/' },
+];
+const categories = [...new Set(tools.map((t) => t.category))];
+const schema = [
+  breadcrumbSchema(crumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Free SEO tools',
+    itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(`tools/${t.slug}/`), name: t.name })),
+  },
+];
+---
+
+<BaseLayout
+  title="Free SEO Tools for URL Lists, Domains, Spintax and Sitemaps"
+  description="Free browser-based SEO tools from Asia Virtual Solutions: remove duplicate URLs, clean URL lists, extract domains, test spintax and generate XML sitemaps. Nothing is uploaded."
+  path="tools/"
+  schema={schema}
+>
+  <div class="page-head">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1>Free SEO tools</h1>
+      <p class="lead">
+        Small, focused utilities for link builders and site owners. Every tool runs in your browser: your lists are never
+        uploaded.
+      </p>
+    </div>
+  </div>
+  <div class="container section">
+    <div class="filter-bar" id="tool-filter" hidden>
+      <div class="field">
+        <label for="filter-q">Search tools</label>
+        <input type="text" id="filter-q" placeholder="For example: sitemap, domain, duplicate" autocomplete="off" />
+      </div>
+      <div class="field narrow">
+        <label for="filter-cat">Category</label>
+        <select id="filter-cat">
+          <option value="">All categories</option>
+          {categories.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </div>
+    </div>
+    <p id="filter-status" class="hint" role="status" aria-live="polite"></p>
+    <ul class="card-grid" id="tool-list">
+      {
+        tools.map((t) => (
+          <li data-category={t.category} data-search={`${t.name} ${t.summary} ${t.keywords.join(' ')}`.toLowerCase()}>
+            <article class="card">
+              <span class="card-meta">{t.category}</span>
+              <h2 class="h3-size">
+                <a href={url(`tools/${t.slug}/`)}>{t.name}</a>
+              </h2>
+              <p>{t.summary}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="prose">
+      <h2>How these tools treat your data</h2>
+      <p>
+        All processing happens in a background thread inside your own browser tab. The pages make no network requests
+        with your input, use no analytics and set no cookies. You can check this in your browser's developer tools on the
+        Network tab. See the <a href={url('privacy/')}>privacy notice</a> for details.
+      </p>
+      <h2>Which tool should I use?</h2>
+      <ul>
+        <li>A messy export with blank lines and stray text: start with the <a href={url('tools/url-list-cleaner/')}>URL List Cleaner</a>.</li>
+        <li>Only duplicates to remove: use the <a href={url('tools/url-duplicate-remover/')}>URL Duplicate Remover</a>.</li>
+        <li>How many different sites are in a list: use the <a href={url('tools/domain-extractor/')}>Domain Extractor</a>.</li>
+        <li>Spun content to check before you load it into your software: use the <a href={url('tools/spintax-tester/')}>Spintax Tester</a>.</li>
+        <li>A list of your own pages that needs a sitemap: use the <a href={url('tools/xml-sitemap-generator/')}>XML Sitemap Generator</a>.</li>
+      </ul>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .h3-size {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .h3-size a {
+    color: var(--obsidian);
+    text-decoration: none;
+  }
+  .h3-size a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script>
+  const bar = document.getElementById('tool-filter') as HTMLElement;
+  const q = document.getElementById('filter-q') as HTMLInputElement;
+  const cat = document.getElementById('filter-cat') as HTMLSelectElement;
+  const status = document.getElementById('filter-status') as HTMLElement;
+  const items = Array.from(document.querySelectorAll<HTMLLIElement>('#tool-list > li'));
+  bar.hidden = false;
+
+  function apply() {
+    const term = q.value.trim().toLowerCase();
+    const c = cat.value;
+    let shown = 0;
+    for (const li of items) {
+      const match = (!term || (li.dataset.search ?? '').includes(term)) && (!c || li.dataset.category === c);
+      li.hidden = !match;
+      if (match) shown++;
+    }
+    status.textContent = term || c ? `${shown} of ${items.length} tools shown.` : '';
+  }
+  q.addEventListener('input', apply);
+  cat.addEventListener('change', apply);
+</script>

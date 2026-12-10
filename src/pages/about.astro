@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { url } from '../data/site';
+import { official } from '../data/official-links';
+import { breadcrumbSchema, organizationSchema } from '../lib/seo';
+
+const crumbs = [
+  { name: 'Home', path: '' },
+  { name: 'About', path: 'about/' },
+];
+const schema = [organizationSchema(), breadcrumbSchema(crumbs)];
+---
+
+<BaseLayout
+  title="About Asia Virtual Solutions Developer Resources"
+  description="Who runs this site, how it relates to asiavirtualsolutions.com, the editorial standards behind the guides and tools, and how the code and content are licensed."
+  path="about/"
+  schema={schema}
+>
+  <div class="page-head">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1>About this site</h1>
+      <p class="lead">
+        Asia Virtual Solutions Developer Resources is the free technical side of Asia Virtual Solutions: tools, guides and
+        documentation, with no shop and no sign-up.
+      </p>
+    </div>
+  </div>
+
+  <div class="container section prose">
+    <h2>Who runs it</h2>
+    <p>
+      This site is run by <strong>Asia Virtual Solutions</strong> (AVS), an SEO services company based in Thailand and
+      founded in 2012. Asia Virtual Solutions works with link building and SEO automation software every day, including
+      GSA Search Engine Ranker since December 2012. Its official website is
+      <a href={official.home}>asiavirtualsolutions.com</a>, and its URL indexing service runs at
+      <a href={official.indexer}>index.asiavirtualsolutions.com</a>.
+    </p>
+
+    <h2>Why this site exists</h2>
+    <p>
+      Our main website sells products and services. This site is different: it holds things that are useful on their own,
+      whether or not you ever buy anything from us.
+    </p>
+    <ul>
+      <li><a href={url('tools/')}>Free tools</a> that run entirely in your browser.</li>
+      <li><a href={url('guides/')}>Technical guides</a> that explain how things work, with their limits.</li>
+      <li><a href={url('docs/')}>Documentation</a> for our released products and for the tools on this site.</li>
+    </ul>
+
+    <h2>How it relates to asiavirtualsolutions.com</h2>
+    <ul>
+      <li>Orders, payments, subscriptions, accounts and support are handled only on the official websites. This site has no checkout and collects no customer data.</li>
+      <li>Guides here link to official pages where those pages help the reader, for example to a full setup guide or to product documentation.</li>
+      <li>Where a topic is already covered on the main website, we write complementary material and link to the original instead of copying it.</li>
+    </ul>
+
+    <h2>Editorial standards</h2>
+    <ul>
+      <li><strong>Sources first.</strong> Facts about our products come from their official documentation. Facts about third-party software come from the vendor or from our own documented use. Each guide lists its sources.</li>
+      <li><strong>No ranking promises.</strong> We do not promise rankings, indexing or traffic. Search engines make their own decisions, and our guides say so.</li>
+      <li><strong>Clear limits.</strong> Every guide has a limitations section. Every tool page says what the tool does not do.</li>
+      <li><strong>No invented proof.</strong> No fake reviews, testimonials, counters or badges.</li>
+      <li><strong>Third-party software is named as such.</strong> GSA Search Engine Ranker (GSA Software), XRumer and XEvil (Botmaster) and Money Robot Submitter are products of other companies. Asia Virtual Solutions provides services around them but does not own them.</li>
+      <li><strong>Corrections.</strong> If you find a mistake, tell us through the <a href={official.contact}>contact page</a> and we will fix it.</li>
+    </ul>
+
+    <h2>How the tools are built</h2>
+    <p>
+      The tools are static pages. Your input is processed by JavaScript in your own browser, in a background thread. The
+      pages load no third-party scripts, fonts or trackers. The exact rules are documented in the
+      <a href={url('docs/url-handling/')}>URL handling reference</a> and the
+      <a href={url('docs/spintax-syntax/')}>spintax syntax reference</a>. See also the <a href={url('privacy/')}>privacy notice</a>.
+    </p>
+
+    <h2 id="license">License</h2>
+    <p>
+      The <strong>source code</strong> of this site is released under the MIT License, which is included with the source
+      repository. The MIT License covers the code only.
+    </p>
+    <ul>
+      <li>The <strong>text</strong> of the guides and documentation is © Asia Virtual Solutions. You may quote short parts with a link to the page.</li>
+      <li>The names <strong>Asia Virtual Solutions</strong>, <strong>AVS</strong> and <strong>AVS Indexer</strong> are not licensed for use by others.</li>
+      <li>Third-party names and trademarks belong to their owners. Mentioning them does not imply a partnership or endorsement.</li>
+    </ul>
+
+    <h2>Contact</h2>
+    <p>
+      For questions about products and orders, use the <a href={official.contact}>Asia Virtual Solutions contact page</a>.
+    </p>
+  </div>
+</BaseLayout>

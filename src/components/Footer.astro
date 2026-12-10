@@ -1,0 +1,42 @@
+---
+import { site, nav, url } from '../data/site';
+import { official } from '../data/official-links';
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <p class="footer-brand">{site.name}</p>
+      <p>
+        A free technical resource site run by <a href={official.home}>Asia Virtual Solutions</a>. Products, orders and
+        support are handled on the official website.
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <h2 class="footer-heading">This site</h2>
+      <ul>
+        <li><a href={url()}>Home</a></li>
+        {nav.map((item) => <li><a href={url(item.href)}>{item.label}</a></li>)}
+        <li><a href={url('privacy/')}>Privacy</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2 class="footer-heading">Official</h2>
+      <ul>
+        <li><a href={official.home}>asiavirtualsolutions.com</a></li>
+        <li><a href={official.indexer}>AVS Indexer</a></li>
+        <li><a href={official.contact}>Contact Asia Virtual Solutions</a></li>
+        {site.githubProfile && <li><a href={site.githubProfile}>GitHub</a></li>}
+        {site.sourceRepo && <li><a href={site.sourceRepo}>Source code</a></li>}
+      </ul>
+    </div>
+  </div>
+  <div class="container footer-legal">
+    <p>
+      © Asia Virtual Solutions. Site code is released under the
+      <a href={url('about/#license')}>MIT License</a>. Text, the Asia Virtual Solutions name and the AVS Indexer name are
+      not covered by the code license. GSA Search Engine Ranker, XRumer, XEvil and Money Robot Submitter are trademarks of
+      their respective owners.
+    </p>
+  </div>
+</footer>

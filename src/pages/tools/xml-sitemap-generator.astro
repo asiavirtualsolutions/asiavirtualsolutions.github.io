@@ -1,0 +1,134 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { url } from '../../data/site';
+import { external } from '../../data/official-links';
+---
+
+<ToolLayout
+  slug="xml-sitemap-generator"
+  inputLabel="Page URLs from one site (one per line)"
+  inputHint="Absolute URLs only. To give a page its own date, add it after a space: https://example.com/page 2025-01-31"
+  outputLabel="sitemap.xml"
+  runLabel="Generate sitemap"
+>
+  <fieldset class="options" slot="options">
+    <legend>Optional settings</legend>
+    <div class="field">
+      <label for="opt-origin">Site origin</label>
+      <input type="url" id="opt-origin" placeholder="https://www.example.com" autocomplete="off" spellcheck="false" aria-describedby="opt-origin-hint" />
+      <p class="hint" id="opt-origin-hint">Leave empty to use the origin of the first valid URL.</p>
+    </div>
+    <div class="field">
+      <label for="opt-lastmod">Last modified date for every URL</label>
+      <input type="text" id="opt-lastmod" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="opt-lastmod-hint" />
+      <p class="hint" id="opt-lastmod-hint">Leave empty unless you know the real date. A date on a line overrides this.</p>
+    </div>
+  </fieldset>
+
+  <h2>How to use the XML sitemap generator</h2>
+  <ol>
+    <li>Paste the URLs of the pages you want search engines to find. They must all be on one site.</li>
+    <li>Add a last modified date only if you know it. Wrong dates do more harm than no dates.</li>
+    <li>Click <strong>Generate sitemap</strong> and check the rejected lines.</li>
+    <li>Download <code>sitemap.xml</code> and upload it to the root of your site, for example <code>https://www.example.com/sitemap.xml</code>.</li>
+    <li>Add a <code>Sitemap:</code> line to your <code>robots.txt</code>, or submit the sitemap in Google Search Console.</li>
+  </ol>
+
+  <h2>What the sitemap contains</h2>
+  <p>
+    The output follows the <a href={external.sitemapsProtocol}>sitemaps.org protocol</a>: a UTF-8 XML file with a
+    <code>urlset</code> element in the sitemap namespace, and one <code>url</code> entry per page with a
+    <code>loc</code>. A <code>lastmod</code> is added only when you type a valid date. The tool never invents dates and does
+    not add <code>changefreq</code> or <code>priority</code>. Google has said it ignores those two values.
+  </p>
+  <p>
+    Characters that have a special meaning in XML (<code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, quotes) are
+    escaped. A URL with non-ASCII characters, such as <code>https://münchen.de/straße</code>, is converted to its ASCII
+    form, as the protocol requires. The status line says how many URLs were converted.
+  </p>
+
+  <h2>One origin per sitemap</h2>
+  <p>
+    A sitemap may only list URLs from the site it belongs to. The tool takes the scheme, host and port of your first
+    valid URL (or the origin you type) and rejects every URL with a different one. These all count as different origins:
+  </p>
+  <ul>
+    <li><code>http://example.com</code> and <code>https://example.com</code></li>
+    <li><code>https://example.com</code> and <code>https://www.example.com</code></li>
+    <li><code>https://example.com</code> and <code>https://example.com:8443</code></li>
+  </ul>
+
+  <h2>Dates</h2>
+  <p>
+    Dates use the <a href={external.w3cDatetime}>W3C Datetime</a> format. Use <code>YYYY-MM-DD</code>, or a full date and
+    time with a time zone, such as <code>2025-01-31T09:30:00+07:00</code>. Impossible dates like 30 February are rejected.
+  </p>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>50,000 URLs per sitemap and 50 MB uncompressed, the limits in the protocol. For more, split the URLs into several sitemaps and list them in a sitemap index file.</li>
+    <li>URLs longer than 2,048 characters are rejected.</li>
+    <li>Exact duplicate URLs are included once.</li>
+  </ul>
+
+  <div class="note">
+    <p>
+      <strong>A sitemap is a hint, not a guarantee.</strong> This tool only builds the file. It does not submit it
+      anywhere, and a sitemap does not make search engines crawl or index every URL in it. Read more in Google's
+      <a href={external.googleSitemaps}>guide to building a sitemap</a>.
+    </p>
+  </div>
+
+  <section class="related" aria-labelledby="related-sitemap">
+    <h2 id="related-sitemap">Related</h2>
+    <ul>
+      <li><a href={url('tools/url-list-cleaner/')}>URL List Cleaner</a>: clean and dedupe your page list first.</li>
+      <li><a href={url('guides/backlink-indexing/')}>Backlink indexing: discovery, crawling and indexing explained</a></li>
+      <li><a href={url('guides/url-list-cleaning/')}>A practical workflow for cleaning URL lists</a></li>
+    </ul>
+  </section>
+</ToolLayout>
+
+<script>
+  import { setupTool, renderStats, renderRejected, setStatus, setError } from '../../scripts/tool-ui';
+  import type { SitemapResult } from '../../lib/tools/sitemap';
+
+  const val = (id: string) => (document.getElementById(id) as HTMLInputElement).value;
+
+  setupTool<SitemapResult>({
+    filename: 'sitemap.xml',
+    mime: 'application/xml',
+    example: [
+      'https://www.example.com/',
+      'https://www.example.com/about/',
+      'https://www.example.com/blog/first-post/ 2025-01-31',
+      'https://www.example.com/search?q=shoes&page=2',
+      'https://www.example.com/about/',
+      'https://example.com/missing-www/',
+      'http://www.example.com/old-http-page/',
+      'https://www.example.com/broken-date/ 2025-02-30',
+    ].join('\n'),
+    request: (input) => ({ tool: 'sitemap', input, options: { origin: val('opt-origin'), lastmod: val('opt-lastmod') } }),
+    render: (r) => {
+      renderRejected('tool-rejected', 'Rejected lines', r.rejected);
+      if (!r.ok) {
+        renderStats([
+          ['rejected', r.rejected.length],
+          ['duplicates', r.duplicates],
+        ]);
+        setError(r.error ?? 'The sitemap could not be built.');
+        setStatus('No sitemap was built. See the message above the buttons.', true);
+        return null;
+      }
+      renderStats([
+        ['URLs in sitemap', r.included],
+        ['rejected', r.rejected.length],
+        ['duplicates skipped', r.duplicates],
+        ['converted to ASCII', r.converted],
+        ['file size', `${(r.bytes / 1024).toFixed(1)} KB`],
+      ]);
+      setStatus(`Done: sitemap for ${r.origin} with ${r.included.toLocaleString('en')} URLs.`);
+      return r.xml;
+    },
+  });
+</script>

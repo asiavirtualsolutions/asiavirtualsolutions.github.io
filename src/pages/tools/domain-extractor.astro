@@ -1,0 +1,168 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { url } from '../../data/site';
+import { external } from '../../data/official-links';
+---
+
+<ToolLayout
+  slug="domain-extractor"
+  inputLabel="URLs (one per line)"
+  inputHint="Paste URLs or host names. Lines without a scheme, like example.com/page, are read as http:// unless you switch that off."
+  outputLabel="Domains"
+  runLabel="Extract domains"
+>
+  <fieldset class="options" slot="options">
+    <legend>Output</legend>
+    <div class="field">
+      <label for="opt-mode">What to extract</label>
+      <select id="opt-mode">
+        <option value="registrable" selected>Registrable domain (example.co.uk)</option>
+        <option value="hostname">Full host name with subdomains (blog.example.co.uk)</option>
+      </select>
+    </div>
+    <label class="check">
+      <input type="checkbox" id="opt-private" checked />
+      <span>Use private suffixes<small>Treats hosting platforms like blogspot.com or github.io as suffixes, so each blog counts as its own site.</small></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-dedupe" />
+      <span>Remove duplicates<small>Keep one copy of each domain.</small></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-sort" />
+      <span>Sort A to Z<small>Off keeps the order of your list.</small></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-bare" checked />
+      <span>Accept lines without http://<small>Reads example.com/page as http://example.com/page.</small></span>
+    </label>
+  </fieldset>
+
+  <details id="tool-special" class="rejected" hidden slot="results">
+    <summary>IP addresses and special hosts</summary>
+    <ol></ol>
+    <p class="more hint"></p>
+  </details>
+
+  <h2>How to use the domain extractor</h2>
+  <ol>
+    <li>Paste your URLs, one per line.</li>
+    <li>Choose <strong>Registrable domain</strong> to count sites, or <strong>Full host name</strong> to keep subdomains.</li>
+    <li>Switch on <strong>Remove duplicates</strong> if you want a list of unique domains.</li>
+    <li>Click <strong>Extract domains</strong>, then copy or download <code>domains.txt</code>.</li>
+  </ol>
+
+  <h2>Registrable domain or host name?</h2>
+  <p>
+    The <strong>host name</strong> is the full name in the URL, such as <code>blog.shop.example.co.uk</code>. The
+    <strong>registrable domain</strong> is the part someone registers: <code>example.co.uk</code>. Use registrable domains
+    when you want to know how many different websites are in a list, for example in a backlink report.
+  </p>
+  <p>
+    You cannot find the registrable domain by taking the last two labels. That gives <code>co.uk</code> for
+    <code>example.co.uk</code>. This tool uses the <a href={external.publicSuffixList}>Public Suffix List</a>, through the
+    <a href={external.tldts}>tldts</a> library, which knows that <code>co.uk</code>, <code>com.au</code> and thousands of
+    other endings are suffixes.
+  </p>
+
+  <h2>Private suffixes</h2>
+  <p>
+    The Public Suffix List has an ICANN section (real top-level endings like <code>.com</code> and <code>.co.uk</code>)
+    and a private section, where hosting platforms list names under which users get their own sites.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Input host</th><th scope="col">Private suffixes on (default)</th><th scope="col">Private suffixes off</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>myblog.blogspot.com</code></td><td><code>myblog.blogspot.com</code></td><td><code>blogspot.com</code></td></tr>
+        <tr><td><code>www.example.co.uk</code></td><td><code>example.co.uk</code></td><td><code>example.co.uk</code></td></tr>
+        <tr><td><code>sites.google.com</code></td><td><code>google.com</code></td><td><code>google.com</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Note that <code>sites.google.com</code> is not on the Public Suffix List, so every Google Sites page shares the
+    registrable domain <code>google.com</code>. Switch to <strong>Full host name</strong> if you need to tell such pages
+    apart by subdomain.
+  </p>
+
+  <h2>IP addresses, special hosts and invalid lines</h2>
+  <ul>
+    <li><strong>IP addresses</strong> (IPv4 and IPv6) have no domain. They are listed separately, not in the output.</li>
+    <li><strong>Single-label hosts</strong> such as <code>localhost</code> are listed separately.</li>
+    <li><strong>Hosts that are a suffix themselves</strong>, such as <code>co.uk</code>, have no registrable domain and are listed separately.</li>
+    <li><strong>Unknown endings</strong> that are not on the list are still extracted, and counted in the status line.</li>
+    <li><strong>Invalid lines</strong> and non-web schemes like <code>mailto:</code> are rejected with a reason.</li>
+  </ul>
+
+  <h2>Internationalized domain names</h2>
+  <p>
+    Output is always lowercase ASCII. Names with non-Latin characters are shown in their punycode form, which is the form
+    DNS uses: <code>münchen.de</code> becomes <code>xn--mnchen-3ya.de</code>. A trailing dot on a host name is removed.
+  </p>
+
+  <section class="related" aria-labelledby="related-domains">
+    <h2 id="related-domains">Related</h2>
+    <ul>
+      <li><a href={url('tools/url-list-cleaner/')}>URL List Cleaner</a>: clean the list before you extract domains.</li>
+      <li><a href={url('tools/url-duplicate-remover/')}>URL Duplicate Remover</a></li>
+      <li><a href={url('guides/gsa-ser-link-list-management/')}>Managing GSA SER link lists</a>: why one URL per domain matters.</li>
+      <li><a href={url('docs/url-handling/')}>How these tools parse URLs</a></li>
+    </ul>
+  </section>
+</ToolLayout>
+
+<script>
+  import { setupTool, renderStats, renderRejected, setStatus } from '../../scripts/tool-ui';
+  import type { DomainResult, DomainMode } from '../../lib/tools/domains';
+
+  const checked = (id: string) => (document.getElementById(id) as HTMLInputElement).checked;
+
+  setupTool<DomainResult>({
+    filename: 'domains.txt',
+    rejectedIds: ['tool-rejected', 'tool-special'],
+    example: [
+      'https://www.example.co.uk/products/item-1',
+      'https://blog.example.co.uk/news',
+      'https://myblog.blogspot.com/2020/01/post.html',
+      'https://sites.google.com/view/demo-site',
+      'https://münchen.de/stadtplan',
+      'http://192.168.1.10/admin',
+      'http://localhost:8080/',
+      'shop.example.com/cart',
+      'mailto:hello@example.com',
+      'https://www.example.co.uk/contact',
+    ].join('\n'),
+    request: (input) => ({
+      tool: 'domains',
+      input,
+      options: {
+        mode: (document.getElementById('opt-mode') as HTMLSelectElement).value as DomainMode,
+        privateSuffixes: checked('opt-private'),
+        dedupe: checked('opt-dedupe'),
+        sort: checked('opt-sort'),
+        allowBareHosts: checked('opt-bare'),
+      },
+    }),
+    render: (r) => {
+      renderStats([
+        ['input lines', r.counts.inputLines],
+        ['extracted', r.counts.extracted],
+        ['in output', r.counts.output],
+        ['IP / special', r.counts.special],
+        ['invalid', r.counts.invalid],
+      ]);
+      renderRejected('tool-rejected', 'Invalid lines', r.invalid);
+      renderRejected(
+        'tool-special',
+        'IP addresses and special hosts',
+        r.special.map((s) => ({ line: s.line, value: s.value, reason: s.note })),
+      );
+      const unlisted = r.unlistedSuffix ? ` ${r.unlistedSuffix.toLocaleString('en')} had an ending that is not on the Public Suffix List.` : '';
+      setStatus(`Done: ${r.counts.output.toLocaleString('en')} domains in the output.${unlisted}`);
+      return r.output.length ? r.output.join('\n') + '\n' : null;
+    },
+  });
+</script>

@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { url, absoluteUrl } from '../../data/site';
+import { breadcrumbSchema } from '../../lib/seo';
+
+const entries = (await getCollection('docs', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const crumbs = [
+  { name: 'Home', path: '' },
+  { name: 'Docs', path: 'docs/' },
+];
+const schema = [
+  breadcrumbSchema(crumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Documentation',
+    itemListElement: entries.map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(`docs/${e.id}/`), name: e.data.title })),
+  },
+];
+---
+
+<BaseLayout title="Documentation: AVS Indexer and Tool References" description="Documentation from Asia Virtual Solutions: an AVS Indexer integration overview, plus exact references for how the free URL and spintax tools work." path="docs/" schema={schema}>
+  <div class="page-head">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1>Documentation</h1>
+      <p class="lead">Product overviews with links to the official documentation, and exact references for the tools on this site.</p>
+    </div>
+  </div>
+  <div class="container section">
+    <ul class="card-grid">
+      {
+        entries.map((e) => (
+          <li>
+            <article class="card">
+              <span class="card-meta">{e.data.audience.split(',')[0]}</span>
+              <h2 class="card-title">
+                <a href={url(`docs/${e.id}/`)}>{e.data.title}</a>
+              </h2>
+              <p>{e.data.description}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

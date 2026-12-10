@@ -1,0 +1,6 @@
+# Asia Virtual Solutions Developer Resources
+# All public pages may be crawled. Crawler policy for specific bots is the owner's decision.
+User-agent: *
+Allow: /
+
+Sitemap: https://asiavirtualsolutions.github.io/sitemap-index.xml

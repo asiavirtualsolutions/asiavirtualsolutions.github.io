@@ -1,0 +1,25 @@
+---
+import { url } from '../data/site';
+import type { Crumb } from '../lib/seo';
+
+interface Props {
+  crumbs: Crumb[];
+}
+const { crumbs } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <ol>
+    {
+      crumbs.map((c, i) =>
+        i === crumbs.length - 1 ? (
+          <li aria-current="page">{c.name}</li>
+        ) : (
+          <li>
+            <a href={url(c.path)}>{c.name}</a>
+          </li>
+        ),
+      )
+    }
+  </ol>
+</nav>

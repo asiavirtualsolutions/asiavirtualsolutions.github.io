@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { url, absoluteUrl } from '../../data/site';
+import { breadcrumbSchema } from '../../lib/seo';
+
+const entries = (await getCollection('guides', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const crumbs = [
+  { name: 'Home', path: '' },
+  { name: 'Guides', path: 'guides/' },
+];
+const schema = [
+  breadcrumbSchema(crumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Technical guides',
+    itemListElement: entries.map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(`guides/${e.id}/`), name: e.data.title })),
+  },
+];
+---
+
+<BaseLayout title="Technical Guides for Link Building, Indexing and SEO Servers" description="Step-by-step technical guides from Asia Virtual Solutions on backlink indexing, GSA SER link lists, SEO VPS maintenance, XRumer setup concepts and URL list cleaning." path="guides/" schema={schema}>
+  <div class="page-head">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1>Technical guides</h1>
+      <p class="lead">Practical guides with prerequisites, steps, common mistakes and clear limits. Each guide lists its sources.</p>
+    </div>
+  </div>
+  <div class="container section">
+    <ul class="card-grid">
+      {
+        entries.map((e) => (
+          <li>
+            <article class="card">
+              <span class="card-meta">{e.data.audience.split(',')[0]}</span>
+              <h2 class="card-title">
+                <a href={url(`guides/${e.id}/`)}>{e.data.title}</a>
+              </h2>
+              <p>{e.data.description}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>

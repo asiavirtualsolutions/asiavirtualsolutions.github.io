@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { url } from '../data/site';
+import { official, external } from '../data/official-links';
+import { breadcrumbSchema } from '../lib/seo';
+
+const crumbs = [
+  { name: 'Home', path: '' },
+  { name: 'Privacy', path: 'privacy/' },
+];
+---
+
+<BaseLayout
+  title="Privacy Notice"
+  description="How Asia Virtual Solutions Developer Resources handles data: tools run in your browser, no analytics or cookies, and the site is hosted on GitHub Pages."
+  path="privacy/"
+  schema={[breadcrumbSchema(crumbs)]}
+>
+  <div class="page-head">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1>Privacy notice</h1>
+      <p class="lead">Short version: the tools run in your browser, and we do not track you. Our host, GitHub, may log technical data.</p>
+    </div>
+  </div>
+
+  <div class="container section prose">
+    <h2>Who is responsible</h2>
+    <p>
+      This site is run by Asia Virtual Solutions. You can reach us through the
+      <a href={official.contact}>contact page on our official website</a>.
+    </p>
+
+    <h2>What this site does not do</h2>
+    <ul>
+      <li>It does not use analytics, advertising or tracking scripts.</li>
+      <li>It does not set cookies and does not use local storage to track you.</li>
+      <li>It has no forms that send data to us, no accounts and no newsletter sign-up.</li>
+      <li>It loads no third-party scripts or web fonts. Everything is served from this site's own address.</li>
+    </ul>
+
+    <h2>Data you enter into the tools</h2>
+    <p>
+      The <a href={url('tools/')}>tools</a> process your input with JavaScript inside your own browser tab. Your URL lists,
+      spintax and sitemap data are not uploaded, stored or logged by us. They are gone when you close or reload the tab,
+      unless you choose to copy or download the result. You can confirm this yourself: open your browser's developer tools,
+      go to the Network tab, and use a tool. No request carries your input.
+    </p>
+
+    <h2>Hosting by GitHub</h2>
+    <p>
+      This site is a static website hosted on GitHub Pages, a service of GitHub, Inc. When you visit any website, your
+      browser sends technical information such as your IP address, the page requested and your browser type. GitHub
+      receives this information to deliver the pages and may log it, for example for security. We do not receive these logs
+      and cannot see who visits. How GitHub handles this data is described in the
+      <a href={external.githubPrivacy}>GitHub General Privacy Statement</a>.
+    </p>
+
+    <h2>Links to other websites</h2>
+    <p>
+      Pages here link to the official Asia Virtual Solutions websites, to AVS Indexer and to third-party documentation.
+      When you follow a link, the other site's privacy policy applies. The AVS Indexer service has its own
+      <a href={official.indexerPrivacy}>privacy policy</a>.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      If we ever add analytics or any feature that processes personal data, we will update this notice before it goes
+      live. Tool input will never be sent to analytics.
+    </p>
+  </div>
+</BaseLayout>

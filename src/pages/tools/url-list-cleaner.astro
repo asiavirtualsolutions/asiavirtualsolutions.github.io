@@ -1,0 +1,162 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { url } from '../../data/site';
+---
+
+<ToolLayout
+  slug="url-list-cleaner"
+  inputLabel="Raw URL list"
+  inputHint="Paste a list straight from a scraper, spreadsheet or export. One URL per line."
+  outputLabel="Cleaned list"
+  runLabel="Clean list"
+>
+  <fieldset class="options" slot="options">
+    <legend>Cleaning steps (applied in this order)</legend>
+    <label class="check">
+      <input type="checkbox" id="opt-trim" checked />
+      <span>1. Trim whitespace<small>Removes spaces, tabs and invisible characters (BOM, zero-width) at both ends of each line.</small></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-blank" checked />
+      <span>2. Remove blank lines</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-validate" checked />
+      <span>3. Reject invalid URLs<small>Lines that are not valid http:// or https:// URLs move to the rejected list.</small></span>
+    </label>
+    <div class="field">
+      <label for="opt-protocol">4. Keep protocol</label>
+      <select id="opt-protocol">
+        <option value="any" selected>Both http:// and https://</option>
+        <option value="https">Only https://</option>
+        <option value="http">Only http://</option>
+      </select>
+    </div>
+    <label class="check">
+      <input type="checkbox" id="opt-fragment" />
+      <span>5. Remove #fragments<small>Cuts everything from the first #.</small></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-dedupe" checked />
+      <span>6. Remove exact duplicates<small>Keeps the first copy.</small></span>
+    </label>
+    <div class="field">
+      <label for="opt-sort">7. Sort</label>
+      <select id="opt-sort">
+        <option value="none" selected>Keep original order</option>
+        <option value="asc">A to Z</option>
+        <option value="desc">Z to A</option>
+      </select>
+    </div>
+  </fieldset>
+
+  <details id="tool-filtered" class="rejected" hidden slot="results">
+    <summary>Filtered out by protocol</summary>
+    <ol></ol>
+    <p class="more hint"></p>
+  </details>
+
+  <h2>How to use the URL list cleaner</h2>
+  <ol>
+    <li>Paste your raw list.</li>
+    <li>Tick the cleaning steps you want. The defaults suit most lists.</li>
+    <li>Click <strong>Clean list</strong> and check the summary: every change is counted.</li>
+    <li>Look at the rejected lines before you throw them away. Many are fixable, for example a URL with a missing <code>https://</code>.</li>
+    <li>Copy the result or download <code>cleaned-urls.txt</code>.</li>
+  </ol>
+
+  <h2>What each step does</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">Step</th><th scope="col">What changes</th><th scope="col">Where removed lines go</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Trim whitespace</td><td>Spaces at the ends of a line. The URL itself is not changed.</td><td>Nothing is removed. The count shows how many lines were trimmed.</td></tr>
+        <tr><td>Remove blank lines</td><td>Empty lines are dropped.</td><td>Counted in the summary.</td></tr>
+        <tr><td>Reject invalid URLs</td><td>Lines that fail the URL check.</td><td>The rejected list, with line number and reason.</td></tr>
+        <tr><td>Keep protocol</td><td>Lines with the other protocol.</td><td>The filtered list.</td></tr>
+        <tr><td>Remove #fragments</td><td>The <code>#...</code> part of a URL.</td><td>Nothing is removed. The count shows how many URLs changed.</td></tr>
+        <tr><td>Remove duplicates</td><td>Exact repeats after the steps above.</td><td>Counted in the summary.</td></tr>
+        <tr><td>Sort</td><td>The order of the output.</td><td>Nothing is removed.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    The cleaner never rewrites a URL in any other way. It does not lowercase paths, remove query strings, add slashes, or
+    turn <code>http://</code> into <code>https://</code>. If you switch off <strong>Reject invalid URLs</strong>, lines
+    that are not URLs pass through unchanged.
+  </p>
+
+  <h2>Cleaner or duplicate remover?</h2>
+  <p>
+    Both tools share the same URL check. Use the <a href={url('tools/url-duplicate-remover/')}>URL Duplicate Remover</a>
+    when the only job is to dedupe and you want to see which line each duplicate matched. Use this cleaner when a list
+    needs several fixes at once, such as a scraper export with blank lines, mixed protocols and stray text.
+  </p>
+
+  <section class="related" aria-labelledby="related-cleaner">
+    <h2 id="related-cleaner">Related</h2>
+    <ul>
+      <li><a href={url('guides/url-list-cleaning/')}>A practical workflow for cleaning URL lists</a></li>
+      <li><a href={url('tools/domain-extractor/')}>Domain Extractor</a></li>
+      <li><a href={url('tools/xml-sitemap-generator/')}>XML Sitemap Generator</a>: turn a clean list of your own pages into a sitemap.</li>
+      <li><a href={url('docs/url-handling/')}>URL validation rules used by these tools</a></li>
+    </ul>
+  </section>
+</ToolLayout>
+
+<script>
+  import { setupTool, renderStats, renderRejected, setStatus } from '../../scripts/tool-ui';
+  import type { CleanerResult, SortOrder, ProtocolFilter } from '../../lib/tools/cleaner';
+
+  const checked = (id: string) => (document.getElementById(id) as HTMLInputElement).checked;
+  const value = (id: string) => (document.getElementById(id) as HTMLSelectElement).value;
+
+  setupTool<CleanerResult>({
+    filename: 'cleaned-urls.txt',
+    rejectedIds: ['tool-rejected', 'tool-filtered'],
+    example: [
+      '   https://example.com/guide/   ',
+      '',
+      'http://example.org/old-page',
+      'https://example.net/post#comments',
+      'Visit https://example.com/',
+      'https://example.com/guide/',
+      '\thttps://example.com/about/',
+      'www.example.org/no-scheme',
+      '',
+      'https://example.com/contact/',
+    ].join('\n'),
+    request: (input) => ({
+      tool: 'cleaner',
+      input,
+      options: {
+        trimWhitespace: checked('opt-trim'),
+        removeBlank: checked('opt-blank'),
+        validate: checked('opt-validate'),
+        dedupe: checked('opt-dedupe'),
+        removeFragments: checked('opt-fragment'),
+        sort: value('opt-sort') as SortOrder,
+        protocol: value('opt-protocol') as ProtocolFilter,
+      },
+    }),
+    render: (r) => {
+      const s = r.summary;
+      renderStats([
+        ['lines in', s.inputLines],
+        ['lines out', s.outputLines],
+        ['trimmed', s.trimmed],
+        ['blank removed', s.blankRemoved],
+        ['rejected', s.rejected],
+        ['filtered', s.filtered],
+        ['fragments removed', s.fragmentsRemoved],
+        ['duplicates removed', s.duplicatesRemoved],
+      ]);
+      renderRejected('tool-rejected', 'Rejected lines', r.rejected);
+      renderRejected('tool-filtered', 'Filtered out by protocol', r.filtered);
+      setStatus(`Done: ${s.inputLines.toLocaleString('en')} lines in, ${s.outputLines.toLocaleString('en')} lines out.`);
+      return r.output.length ? r.output.join('\n') + '\n' : null;
+    },
+  });
+</script>

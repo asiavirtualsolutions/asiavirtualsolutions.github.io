@@ -1,0 +1,39 @@
+---
+import { nav, url } from '../data/site';
+import { official } from '../data/official-links';
+
+interface Props {
+  currentPath: string;
+}
+const { currentPath } = Astro.props;
+const isCurrent = (href: string) => currentPath === href || (href !== '' && currentPath.startsWith(href));
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="wordmark" href={url()}>
+      <span class="wordmark-mark" aria-hidden="true">AVS</span>
+      <span class="wordmark-text">
+        <span class="wordmark-name">Asia Virtual Solutions</span>
+        <span class="wordmark-sub">Developer Resources</span>
+      </span>
+      <span class="visually-hidden">, home</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={url(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="nav-official" href={official.home}>Official website<span class="visually-hidden"> (asiavirtualsolutions.com)</span></a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

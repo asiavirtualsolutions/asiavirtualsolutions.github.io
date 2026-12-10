@@ -1,0 +1,126 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { url } from '../../data/site';
+---
+
+<ToolLayout
+  slug="spintax-tester"
+  inputLabel="Spintax text"
+  inputHint="Use {option A|option B}. Groups can be nested. Escape a literal brace or bar with a backslash: \{ \} \|"
+  outputLabel="Random versions"
+  runLabel="Test spintax"
+  wrap
+>
+  <fieldset class="options" slot="options">
+    <legend>Preview</legend>
+    <div class="field">
+      <label for="opt-samples">Number of random versions (1 to 100)</label>
+      <input type="number" id="opt-samples" min="1" max="100" step="1" value="10" inputmode="numeric" />
+    </div>
+  </fieldset>
+
+  <h2>How to use the spintax tester</h2>
+  <ol>
+    <li>Paste your spintax text. Line breaks are kept.</li>
+    <li>Choose how many random versions to preview.</li>
+    <li>Click <strong>Test spintax</strong>. If the syntax has an error, the tool shows the line and column. If it is valid, you see the combination count and the random versions.</li>
+    <li>Read a few versions out loud. Valid syntax does not mean every version reads well.</li>
+  </ol>
+
+  <h2>Spintax syntax supported</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th scope="col">You write</th><th scope="col">Meaning</th><th scope="col">Possible results</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>{"{fast|quick}"}</code></td><td>Pick one option</td><td>fast, quick</td></tr>
+        <tr><td><code>{"{a {big|small} dog|a cat}"}</code></td><td>Groups inside groups</td><td>a big dog, a small dog, a cat</td></tr>
+        <tr><td><code>{"{very |}good"}</code></td><td>An empty option</td><td>very good, good</td></tr>
+        <tr><td><code>{"\\{not a group\\}"}</code></td><td>Escaped braces</td><td>{"{not a group}"}</td></tr>
+        <tr><td><code>{"{A\\|B|C}"}</code></td><td>Escaped bar inside a group</td><td>A|B, C</td></tr>
+        <tr><td><code>{"this | that"}</code></td><td>A bar outside any group is plain text</td><td>this | that</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    These are errors: a <code>{"{"}</code> that is never closed, a <code>{"}"}</code> with no opening brace, an empty
+    group <code>{"{}"}</code>, and a backslash at the very end of the text. The full grammar is in the
+    <a href={url('docs/spintax-syntax/')}>spintax syntax reference</a>.
+  </p>
+
+  <h2>Combinations and unique versions</h2>
+  <p>
+    The <strong>combination count</strong> is the number of different paths through your groups. For
+    <code>{"{Hello|Hi} {world|there}"}</code> it is 2 × 2 = 4. Nested groups add their options together, then multiply
+    with the groups around them. The count is worked out with exact whole-number maths (BigInt), so very large totals are
+    correct. Totals with more than 15 digits are shown rounded, for example "about 1.20 × 10^24".
+  </p>
+  <p>
+    The count is a maximum, not the number of different texts you will get. Two paths can produce the same words, for
+    example <code>{"{a|a}"}</code>. The tool never builds every combination. It builds only the random versions you ask
+    for, and reports how many of those are unique.
+  </p>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>Up to 100,000 characters of input.</li>
+    <li>Groups nested up to 20 levels deep, and up to 50,000 parts in total.</li>
+    <li>Up to 100 random versions, and at most about 2 million characters of output.</li>
+  </ul>
+  <p>
+    The tool only parses and previews text. It does not post anything, create accounts or connect to any other software.
+  </p>
+
+  <section class="related" aria-labelledby="related-spintax">
+    <h2 id="related-spintax">Related</h2>
+    <ul>
+      <li><a href={url('docs/spintax-syntax/')}>Spintax syntax reference</a></li>
+      <li><a href={url('guides/gsa-ser-link-list-management/')}>Managing GSA SER link lists</a></li>
+      <li><a href={url('tools/')}>All free tools</a></li>
+    </ul>
+  </section>
+</ToolLayout>
+
+<script>
+  import { setupTool, renderStats, setStatus, setError } from '../../scripts/tool-ui';
+
+  type SpinResult =
+    | { ok: false; error: { message: string; line: number; column: number } }
+    | { ok: true; groups: number; maxDepth: number; combinations: string; samples: string[]; uniqueSamples: number; truncated: boolean };
+
+  setupTool<SpinResult>({
+    filename: 'spintax-versions.txt',
+    example:
+      '{Hello|Hi|Good morning}, {reader|friend}!\n\n{This tool|Our spintax tester} {checks|tests} your {text|content} for {errors|mistakes} and shows {a few|some} {random|sample} {versions|results}.\n{It runs {in your browser|on your device}|Nothing is uploaded}. Use \\{braces\\} as text with a backslash.',
+    request: (input) => {
+      const field = document.getElementById('opt-samples') as HTMLInputElement;
+      let n = Math.floor(Number(field.value));
+      if (!Number.isFinite(n) || n < 1) n = 1;
+      if (n > 100) n = 100;
+      field.value = String(n);
+      return { tool: 'spintax', input, options: { samples: n } };
+    },
+    render: (r) => {
+      if (!r.ok) {
+        renderStats([]);
+        setError(`Syntax error on line ${r.error.line}, column ${r.error.column}: ${r.error.message}.`);
+        setStatus('The spintax has an error. Fix it and test again.', true);
+        return null;
+      }
+      renderStats([
+        ['combinations', r.combinations],
+        ['groups', r.groups],
+        ['deepest nesting', r.maxDepth],
+        ['versions shown', r.samples.length],
+        ['unique versions shown', r.uniqueSamples],
+      ]);
+      setStatus(
+        r.truncated
+          ? `Valid spintax. Output stopped at ${r.samples.length} versions to stay under the size limit.`
+          : `Valid spintax. ${r.samples.length} random versions shown.`,
+      );
+      return r.samples.join('\n\n----------\n\n') + '\n';
+    },
+  });
+</script>

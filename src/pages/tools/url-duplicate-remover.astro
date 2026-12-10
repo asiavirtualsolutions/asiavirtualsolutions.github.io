@@ -1,0 +1,139 @@
+---
+import ToolLayout from '../../layouts/ToolLayout.astro';
+import { url } from '../../data/site';
+import { official } from '../../data/official-links';
+---
+
+<ToolLayout
+  slug="url-duplicate-remover"
+  inputLabel="URLs (one per line)"
+  inputHint="Paste http:// or https:// URLs. Spaces around each line and blank lines are ignored."
+  outputLabel="Unique URLs"
+  runLabel="Remove duplicates"
+>
+  <fieldset class="options" slot="options">
+    <legend>Optional normalization (all off by default)</legend>
+    <label class="check">
+      <input type="checkbox" id="opt-host" />
+      <span>Lowercase the host name<small>Example.COM and example.com count as the same. Paths keep their case.</small></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-fragment" />
+      <span>Remove #fragments<small>page#top and page#faq count as the same page.</small></span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="opt-port" />
+      <span>Remove default ports<small>:80 on http:// and :443 on https:// are dropped.</small></span>
+    </label>
+  </fieldset>
+
+  <details id="tool-duplicates" class="rejected" hidden slot="results">
+    <summary>Duplicates removed</summary>
+    <ol></ol>
+    <p class="more hint"></p>
+  </details>
+
+  <h2>How to use the URL duplicate remover</h2>
+  <ol>
+    <li>Paste your list into the input box, one URL per line. Windows (CRLF) and Unix (LF) line endings both work.</li>
+    <li>Leave the options off for an exact match, or switch on the normalizations you want.</li>
+    <li>Click <strong>Remove duplicates</strong>. The unique URLs appear on the right, in their original order.</li>
+    <li>Copy the result or download it as <code>unique-urls.txt</code>.</li>
+  </ol>
+
+  <h2>How duplicates are found</h2>
+  <p>
+    By default two lines are duplicates only when they are exactly the same after the spaces around them are removed.
+    The first copy is kept and later copies are dropped, so the order of your list does not change.
+  </p>
+  <p>The tool never does these things on its own, because each one can join two different pages:</p>
+  <ul>
+    <li>It does not remove query strings. <code>/page?id=1</code> and <code>/page?id=2</code> are often different pages.</li>
+    <li>It does not change the case of paths. On most servers <code>/Page</code> and <code>/page</code> are different URLs.</li>
+    <li>It does not merge <code>http://</code> and <code>https://</code>, or <code>www</code> and non-<code>www</code>.</li>
+    <li>It does not add or remove trailing slashes.</li>
+  </ul>
+  <p>
+    The three options above only change the parts that cannot point to a different page: the host name (which is not
+    case-sensitive), the fragment (which browsers never send to the server) and a port that is already the default.
+    When an option is on, the output shows the changed form, so you can see exactly what was compared.
+  </p>
+
+  <h2>Invalid lines</h2>
+  <p>
+    Every line is checked with the browser's own URL parser, not a pattern. A line is rejected when it does not start
+    with <code>http://</code> or <code>https://</code>, has a space inside it, or cannot be parsed. Rejected lines are
+    listed with their line number and the reason, so you can fix them instead of losing them.
+  </p>
+
+  <h2>Limits</h2>
+  <p>
+    The tool takes up to 200,000 lines or about 10 MB of text at a time. It runs in a background thread, so the page
+    stays usable while a long list is processed.
+  </p>
+
+  <section class="related" aria-labelledby="related-dedupe">
+    <h2 id="related-dedupe">Related</h2>
+    <ul>
+      <li><a href={url('tools/url-list-cleaner/')}>URL List Cleaner</a>: trim, validate, filter by protocol and sort in one pass.</li>
+      <li><a href={url('tools/domain-extractor/')}>Domain Extractor</a>: find out how many different sites are in your list.</li>
+      <li><a href={url('guides/url-list-cleaning/')}>A practical workflow for cleaning URL lists</a></li>
+      <li><a href={url('docs/url-handling/')}>How these tools validate and normalize URLs</a></li>
+      <li>
+        Sending the clean list for indexing? Read our <a href={url('guides/backlink-indexing/')}>backlink indexing guide</a> or
+        see the <a href={official.indexer}>official AVS Indexer website</a>.
+      </li>
+    </ul>
+  </section>
+</ToolLayout>
+
+<script>
+  import { setupTool, renderStats, renderRejected, setStatus } from '../../scripts/tool-ui';
+  import type { DedupeResult } from '../../lib/tools/dedupe';
+
+  const checked = (id: string) => (document.getElementById(id) as HTMLInputElement).checked;
+
+  setupTool<DedupeResult>({
+    filename: 'unique-urls.txt',
+    rejectedIds: ['tool-rejected', 'tool-duplicates'],
+    example: [
+      'https://example.com/blog/post-1',
+      'https://example.com/blog/post-2',
+      '  https://example.com/blog/post-1  ',
+      '',
+      'https://Example.com/blog/post-2',
+      'http://example.com/blog/post-1',
+      'https://example.com/blog/post-1#comments',
+      'https://example.com/blog/post-1?ref=feed',
+      'https://example.com:443/blog/post-3',
+      'example.com/missing-scheme',
+      'https://example.com/blog/post-3',
+    ].join('\n'),
+    request: (input) => ({
+      tool: 'dedupe',
+      input,
+      options: {
+        lowercaseHost: checked('opt-host'),
+        removeFragment: checked('opt-fragment'),
+        removeDefaultPort: checked('opt-port'),
+      },
+    }),
+    render: (r) => {
+      renderStats([
+        ['input lines', r.counts.inputLines],
+        ['unique', r.counts.unique],
+        ['duplicates', r.counts.duplicates],
+        ['invalid', r.counts.invalid],
+        ['blank', r.counts.blank],
+      ]);
+      renderRejected('tool-rejected', 'Invalid lines', r.invalid);
+      renderRejected(
+        'tool-duplicates',
+        'Duplicates removed',
+        r.duplicates.map((d) => ({ line: d.line, value: d.value, reason: `same as line ${d.firstLine}` })),
+      );
+      setStatus(`Done: ${r.counts.unique.toLocaleString('en')} unique URLs, ${r.counts.duplicates.toLocaleString('en')} duplicates removed, ${r.counts.invalid.toLocaleString('en')} invalid.`);
+      return r.unique.length ? r.unique.join('\n') + '\n' : null;
+    },
+  });
+</script>

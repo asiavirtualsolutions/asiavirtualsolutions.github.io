@@ -1,0 +1,124 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { site, url } from '../data/site';
+import { articleSchema, breadcrumbSchema } from '../lib/seo';
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  entry: CollectionEntry<'guides'> | CollectionEntry<'docs'>;
+  section: 'guides' | 'docs';
+  headings: MarkdownHeading[];
+}
+
+const { entry, section, headings } = Astro.props;
+const d = entry.data;
+const path = `${section}/${entry.id}/`;
+const sectionName = section === 'guides' ? 'Guides' : 'Docs';
+const crumbs = [
+  { name: 'Home', path: '' },
+  { name: sectionName, path: `${section}/` },
+  { name: d.shortTitle ?? d.title, path },
+];
+const schema = [
+  articleSchema({ title: d.title, description: d.description, path, published: d.published, updated: d.updated }),
+  breadcrumbSchema(crumbs),
+];
+const tocItems = headings.filter((h) => h.depth === 2);
+const fmt = (date: Date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const resolve = (href: string) => (/^https?:\/\//.test(href) ? href : url(href));
+---
+
+<BaseLayout title={d.title} description={d.description} path={path} ogType="article" schema={schema}>
+  <div class="page-head">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1>{d.title}</h1>
+      <p class="lead">{d.description}</p>
+      <dl class="article-meta">
+        <div><dt>By</dt><dd>Asia Virtual Solutions</dd></div>
+        <div><dt>For</dt><dd>{d.audience}</dd></div>
+        {
+          site.showVisibleDates && (
+            <div>
+              <dt>Updated</dt>
+              <dd><time datetime={(d.updated ?? d.published).toISOString().slice(0, 10)}>{fmt(d.updated ?? d.published)}</time></dd>
+            </div>
+          )
+        }
+      </dl>
+    </div>
+  </div>
+
+  <div class="container section">
+    <div class="article-layout">
+      {
+        d.toc && tocItems.length > 2 && (
+          <nav class="toc" aria-labelledby="toc-title">
+            <h2 id="toc-title">On this page</h2>
+            <ol>
+              {tocItems.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      <article class="prose">
+        <section class="summary-box" aria-labelledby="in-short">
+          <h2 id="in-short">In short</h2>
+          <p>{d.summary}</p>
+        </section>
+
+        {
+          d.prerequisites.length > 0 && (
+            <section aria-labelledby="before-you-start">
+              <h2 id="before-you-start">Before you start</h2>
+              <ul>
+                {d.prerequisites.map((p) => (
+                  <li>{p}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        <slot />
+
+        {
+          d.related.length > 0 && (
+            <section class="related" aria-labelledby="related-resources">
+              <h2 id="related-resources">Related resources</h2>
+              <ul>
+                {d.related.map((r) => (
+                  <li>
+                    <a href={resolve(r.href)}>{r.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          d.sources.length > 0 && (
+            <section class="related" aria-labelledby="sources">
+              <h2 id="sources">Sources</h2>
+              <ul>
+                {d.sources.map((s) => (
+                  <li>
+                    <a href={s.href}>{s.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </article>
+
+    </div>
+  </div>
+</BaseLayout>

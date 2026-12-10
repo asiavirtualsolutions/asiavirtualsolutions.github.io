@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+lighthouse/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+tests/e2e/_tmp/

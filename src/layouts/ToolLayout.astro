@@ -1,0 +1,103 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { getTool } from '../data/tools';
+import { breadcrumbSchema, webApplicationSchema } from '../lib/seo';
+
+interface Props {
+  slug: string;
+  inputLabel: string;
+  inputHint: string;
+  outputLabel: string;
+  /** Wrap long lines in the text areas (for prose such as spintax). */
+  wrap?: boolean;
+  runLabel?: string;
+}
+
+const { slug, inputLabel, inputHint, outputLabel, wrap = false, runLabel = 'Run' } = Astro.props;
+const tool = getTool(slug);
+const path = `tools/${slug}/`;
+const crumbs = [
+  { name: 'Home', path: '' },
+  { name: 'Tools', path: 'tools/' },
+  { name: tool.name, path },
+];
+const schema = [
+  webApplicationSchema({ name: tool.name, description: tool.description, path }),
+  breadcrumbSchema(crumbs),
+];
+const taClass = wrap ? 'wrap' : undefined;
+---
+
+<BaseLayout title={`${tool.name}: Free Online Tool`} description={tool.description} path={path} schema={schema}>
+  <div class="page-head">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1>{tool.name}</h1>
+      <p class="lead">{tool.summary}</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <section class="tool" aria-label={`${tool.name} tool`}>
+      <noscript>
+        <p class="noscript">
+          This tool runs in your browser and needs JavaScript. The instructions and examples below work without it.
+        </p>
+      </noscript>
+      <form id="tool-form" novalidate>
+        <div class="tool-io">
+          <div class="field">
+            <label for="tool-input">{inputLabel}</label>
+            <p class="hint" id="tool-input-hint">{inputHint}</p>
+            <textarea
+              id="tool-input"
+              class={taClass}
+              aria-describedby="tool-input-hint"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              rows="12"></textarea>
+          </div>
+          <div class="field">
+            <label for="tool-output">{outputLabel}</label>
+            <p class="hint" id="tool-output-hint">Read-only. Copy it or download it as a UTF-8 file.</p>
+            <textarea id="tool-output" class={taClass} aria-describedby="tool-output-hint" readonly spellcheck="false" rows="12"></textarea>
+          </div>
+        </div>
+
+        <slot name="options" />
+
+        <div id="tool-error" class="error-box" role="alert" hidden></div>
+
+        <div class="btn-row tool-actions">
+          <button type="submit" id="tool-run" class="btn btn-primary">{runLabel}</button>
+          <button type="button" id="tool-example" class="btn">Load example</button>
+          <button type="reset" id="tool-clear" class="btn">Clear</button>
+          <button type="button" id="tool-copy" class="btn btn-dark" disabled>Copy output</button>
+          <button type="button" id="tool-download" class="btn btn-dark" disabled>Download</button>
+        </div>
+        <p class="hint">Tip: press Ctrl + Enter (Cmd + Enter on a Mac) in the input box to run.</p>
+
+        <p id="tool-status" class="status" role="status" aria-live="polite"></p>
+        <ul id="tool-stats" class="stats" aria-label="Result counts"></ul>
+
+        <slot name="results" />
+
+        <details id="tool-rejected" class="rejected" hidden>
+          <summary>Rejected lines</summary>
+          <ol></ol>
+          <p class="more hint"></p>
+        </details>
+
+        <p class="privacy-note">
+          Your input stays in this browser tab. It is processed on your device and is not uploaded, stored or logged.
+        </p>
+      </form>
+    </section>
+
+    <div class="prose tool-docs">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>

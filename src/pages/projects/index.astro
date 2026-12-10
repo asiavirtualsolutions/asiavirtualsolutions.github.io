@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { site, url } from '../../data/site';
+import { official } from '../../data/official-links';
+import { breadcrumbSchema } from '../../lib/seo';
+
+const crumbs = [
+  { name: 'Home', path: '' },
+  { name: 'Projects', path: 'projects/' },
+];
+---
+
+<BaseLayout
+  title="Projects and Public Resources"
+  description="Public software and resources from Asia Virtual Solutions, with their current status: the AVS Indexer WordPress plugin, the GSA SER service file, this website and planned projects."
+  path="projects/"
+  schema={[breadcrumbSchema(crumbs)]}
+>
+  <div class="page-head">
+    <div class="container">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1>Projects and public resources</h1>
+      <p class="lead">
+        What Asia Virtual Solutions has released publicly, and what is still in development. We only list things that
+        exist; planned work is marked as planned.
+      </p>
+    </div>
+  </div>
+
+  <div class="container section">
+    <h2 class="section-title">Released</h2>
+    <ul class="card-grid">
+      <li>
+        <article class="card">
+          <span class="badge badge-live">Released</span>
+          <h3><a href={official.indexerWpPlugin}>AVS Indexer for WordPress</a></h3>
+          <p>
+            A free WordPress plugin in the WordPress.org plugin directory. It sends new posts and pages to AVS Indexer
+            when you publish them. Setup: <a href={url('docs/avs-indexer/')}>AVS Indexer docs</a>.
+          </p>
+        </article>
+      </li>
+      <li>
+        <article class="card">
+          <span class="badge badge-live">Released</span>
+          <h3><a href={official.indexerIntegrations + '#gsa-ser'}>AVS Indexer service file for GSA SER</a></h3>
+          <p>
+            A service file that adds AVS Indexer to GSA Search Engine Ranker's list of indexing services, so verified
+            backlinks are sent automatically.
+          </p>
+        </article>
+      </li>
+      <li>
+        <article class="card">
+          <span class="badge badge-live">Released</span>
+          <h3><a href={official.indexerApiDocs}>AVS Indexer REST API and MCP server</a></h3>
+          <p>
+            A documented REST API and an MCP server for AI assistants, for sending URLs from scripts, SEO tools, Claude or
+            Cursor.
+          </p>
+        </article>
+      </li>
+      <li>
+        <article class="card">
+          <span class="badge badge-live">Released</span>
+          <h3>{site.sourceRepo ? <a href={site.sourceRepo}>This website</a> : <a href={url('tools/')}>This website and its tools</a>}</h3>
+          <p>
+            The five free tools on this site. The parsing code is written as small, tested functions.
+            {site.sourceRepo ? ' The source code is public.' : ' The source repository will be linked here once it is published.'}
+          </p>
+        </article>
+      </li>
+    </ul>
+
+    <h2>In development</h2>
+    <ul class="card-grid">
+      <li>
+        <article class="card">
+          <span class="badge badge-planned">In development</span>
+          <h3>MR Generator</h3>
+          <p>
+            A content generator for Money Robot Submitter. It is not released, and there is no public download or
+            documentation yet. This page will be updated when it is available.
+          </p>
+        </article>
+      </li>
+    </ul>
+
+    <div class="prose">
+      <h2>Open source on GitHub</h2>
+      <p>
+        We plan to publish small, independently useful code on GitHub, such as the URL parsing and spintax functions used
+        by the tools on this site. Each repository will have a working example, a README, a license and clear limits. We
+        will list repositories here only after they are public.
+      </p>
+      <p>
+        Looking for products and services instead? Visit the <a href={official.home}>official Asia Virtual Solutions website</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
