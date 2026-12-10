@@ -28,7 +28,7 @@ export const site = {
   /** Public source repository, shown in the footer and on the Projects page once it exists. */
   sourceRepo: null as string | null,
   /** Owner-supplied Search Console verification token. Never invent one. */
-  googleSiteVerification: null as string | null,
+  googleSiteVerification: 'JMzfyNYMWih4IQX776ZZIjdr2-XK9PmiDQeIfUVRbz0' as string | null,
   foundingYear: '2012',
   country: 'Thailand',
 } as const;
