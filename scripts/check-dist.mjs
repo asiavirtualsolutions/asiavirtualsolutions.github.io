@@ -161,6 +161,23 @@ for (const u of inSitemap) {
 }
 for (const u of indexable) if (!inSitemap.has(u)) fail(`Indexable page missing from sitemap: ${u}`);
 if (!fileSet.has('404.html')) fail('404.html missing');
+// RSS feed: well-formed basics, every item is an indexable page, every guide/doc/tool page is in it
+const rss = existsSync(join(DIST, 'rss.xml')) ? readFileSync(join(DIST, 'rss.xml'), 'utf8') : '';
+if (!rss) fail('rss.xml missing');
+else {
+  if (!rss.startsWith('<?xml version="1.0" encoding="UTF-8"?>') || !/<rss version="2.0"/.test(rss)) fail('rss.xml is not RSS 2.0');
+  const items = [...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+  const links = items.map((it) => decode(it.match(/<link>([^<]+)<\/link>/)?.[1] ?? ''));
+  items.forEach((it, i) => {
+    for (const tag of ['title', 'link', 'guid', 'description', 'pubDate']) if (!new RegExp(`<${tag}[ >]`).test(it)) fail(`rss.xml item ${i + 1} has no <${tag}>`);
+    const d = it.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1];
+    if (d && Number.isNaN(Date.parse(d))) fail(`rss.xml item ${i + 1} has an invalid pubDate`);
+  });
+  for (const l of links) if (!indexable.has(l)) fail(`rss.xml links to a page that is not indexable: ${l}`);
+  if (new Set(links).size !== links.length) fail('rss.xml has duplicate items');
+  for (const u of indexable) if (/\/(guides|docs|tools)\/[^/]+\/$/.test(new URL(u).pathname) && !links.includes(u)) fail(`Page missing from rss.xml: ${u}`);
+}
+
 const robots = existsSync(join(DIST, 'robots.txt')) ? readFileSync(join(DIST, 'robots.txt'), 'utf8') : '';
 if (!robots.includes(`Sitemap: ${SITE_URL}${BASE_PATH}sitemap-index.xml`)) fail('robots.txt does not reference the sitemap index');
 

@@ -7,6 +7,8 @@ export interface ToolInfo {
   description: string;
   category: 'URL lists' | 'Domains' | 'Content' | 'Sitemaps';
   keywords: string[];
+  /** Real date the tool page went live (YYYY-MM-DD). Used by the RSS feed. */
+  published: string;
 }
 
 export const tools: ToolInfo[] = [
@@ -17,6 +19,7 @@ export const tools: ToolInfo[] = [
     description: 'Free URL duplicate remover. Paste a list, keep the first copy of each URL in its original order, and see unique, duplicate and invalid counts. Runs in your browser.',
     category: 'URL lists',
     keywords: ['dedupe', 'duplicate', 'unique', 'url list'],
+    published: '2026-12-10',
   },
   {
     slug: 'domain-extractor',
@@ -25,6 +28,7 @@ export const tools: ToolInfo[] = [
     description: 'Free domain extractor. Get the full host name or the registrable domain of every URL, with Public Suffix List support for example.co.uk, IP and IDN handling.',
     category: 'Domains',
     keywords: ['domain', 'hostname', 'root domain', 'public suffix', 'tld'],
+    published: '2026-12-10',
   },
   {
     slug: 'spintax-tester',
@@ -33,6 +37,7 @@ export const tools: ToolInfo[] = [
     description: 'Free spintax tester. Find syntax errors with line and column, count combinations, and preview up to 100 random versions of nested spintax in your browser.',
     category: 'Content',
     keywords: ['spintax', 'spin', 'article spinner', 'syntax check'],
+    published: '2026-12-10',
   },
   {
     slug: 'url-list-cleaner',
@@ -41,6 +46,7 @@ export const tools: ToolInfo[] = [
     description: 'Free URL list cleaner. Trim whitespace, remove blank lines and fragments, validate http and https URLs, dedupe, filter and sort, with a before and after summary.',
     category: 'URL lists',
     keywords: ['clean', 'trim', 'filter', 'sort', 'validate', 'url list'],
+    published: '2026-12-10',
   },
   {
     slug: 'xml-sitemap-generator',
@@ -49,6 +55,7 @@ export const tools: ToolInfo[] = [
     description: 'Free XML sitemap generator. Paste URLs from one site and download a valid, escaped sitemap.xml that follows the sitemaps.org limits. Runs in your browser.',
     category: 'Sitemaps',
     keywords: ['sitemap', 'xml', 'sitemap.xml', 'seo'],
+    published: '2026-12-10',
   },
 ];
 

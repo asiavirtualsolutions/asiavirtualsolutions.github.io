@@ -2,6 +2,12 @@
 
 All notable changes to this site. Newest first.
 
+## Unreleased
+
+- RSS feed at /rss.xml with every guide, tool and documentation page (linked in the footer and the page head).
+- Footer, structured data and Projects page link the GitHub organisation and source repository.
+- Google Search Console verification tag.
+
 ## 1.0.0
 
 First public release.

@@ -38,6 +38,7 @@ const ogImage = absoluteUrl('images/og-default.png');
     {site.googleSiteVerification && <meta name="google-site-verification" content={site.googleSiteVerification} />}
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href={absoluteUrl('rss.xml')} />
     <meta name="theme-color" content="#0D1317" />
 
     <meta property="og:type" content={ogType} />
